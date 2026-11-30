@@ -1,11 +1,9 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-const tslib_1 = require("tslib");
-const fetch_1 = require("./lib/fetch");
-const helpers_1 = require("./lib/helpers");
-const types_1 = require("./lib/types");
-const errors_1 = require("./lib/errors");
-class GoTrueAdminApi {
+import { __rest } from "tslib";
+import { _generateLinkResponse, _noResolveJsonResponse, _request, _userResponse, } from './lib/fetch';
+import { resolveFetch, validateUUID } from './lib/helpers';
+import { SIGN_OUT_SCOPES, } from './lib/types';
+import { isAuthError } from './lib/errors';
+export default class GoTrueAdminApi {
     /**
      * Creates an admin API client that can be used to manage users and OAuth clients.
      *
@@ -30,7 +28,7 @@ class GoTrueAdminApi {
     constructor({ url = '', headers = {}, fetch, experimental, }) {
         this.url = url;
         this.headers = headers;
-        this.fetch = (0, helpers_1.resolveFetch)(fetch);
+        this.fetch = resolveFetch(fetch);
         this.experimental = experimental !== null && experimental !== void 0 ? experimental : {};
         this.mfa = {
             listFactors: this._listFactors.bind(this),
@@ -64,12 +62,12 @@ class GoTrueAdminApi {
      * @category Auth
      * @subcategory Auth Admin
      */
-    async signOut(jwt, scope = types_1.SIGN_OUT_SCOPES[0]) {
-        if (types_1.SIGN_OUT_SCOPES.indexOf(scope) < 0) {
-            throw new Error(`@supabase/auth-js: Parameter scope must be one of ${types_1.SIGN_OUT_SCOPES.join(', ')}`);
+    async signOut(jwt, scope = SIGN_OUT_SCOPES[0]) {
+        if (SIGN_OUT_SCOPES.indexOf(scope) < 0) {
+            throw new Error(`@supabase/auth-js: Parameter scope must be one of ${SIGN_OUT_SCOPES.join(', ')}`);
         }
         try {
-            await (0, fetch_1._request)(this.fetch, 'POST', `${this.url}/logout?scope=${scope}`, {
+            await _request(this.fetch, 'POST', `${this.url}/logout?scope=${scope}`, {
                 headers: this.headers,
                 jwt,
                 noResolveJson: true,
@@ -77,7 +75,7 @@ class GoTrueAdminApi {
             return { data: null, error: null };
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: null, error };
             }
             throw error;
@@ -149,15 +147,15 @@ class GoTrueAdminApi {
      */
     async inviteUserByEmail(email, options = {}) {
         try {
-            return await (0, fetch_1._request)(this.fetch, 'POST', `${this.url}/invite`, {
+            return await _request(this.fetch, 'POST', `${this.url}/invite`, {
                 body: { email, data: options.data },
                 headers: this.headers,
                 redirectTo: options.redirectTo,
-                xform: fetch_1._userResponse,
+                xform: _userResponse,
             });
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: { user: null }, error };
             }
             throw error;
@@ -279,22 +277,22 @@ class GoTrueAdminApi {
      */
     async generateLink(params) {
         try {
-            const { options } = params, rest = tslib_1.__rest(params, ["options"]);
+            const { options } = params, rest = __rest(params, ["options"]);
             const body = Object.assign(Object.assign({}, rest), options);
             if ('newEmail' in rest) {
                 // replace newEmail with new_email in request body
                 body.new_email = rest === null || rest === void 0 ? void 0 : rest.newEmail;
                 delete body['newEmail'];
             }
-            return await (0, fetch_1._request)(this.fetch, 'POST', `${this.url}/admin/generate_link`, {
+            return await _request(this.fetch, 'POST', `${this.url}/admin/generate_link`, {
                 body: body,
                 headers: this.headers,
-                xform: fetch_1._generateLinkResponse,
+                xform: _generateLinkResponse,
                 redirectTo: options === null || options === void 0 ? void 0 : options.redirectTo,
             });
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return {
                     data: {
                         properties: null,
@@ -389,14 +387,14 @@ class GoTrueAdminApi {
      */
     async createUser(attributes) {
         try {
-            return await (0, fetch_1._request)(this.fetch, 'POST', `${this.url}/admin/users`, {
+            return await _request(this.fetch, 'POST', `${this.url}/admin/users`, {
                 body: attributes,
                 headers: this.headers,
-                xform: fetch_1._userResponse,
+                xform: _userResponse,
             });
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: { user: null }, error };
             }
             throw error;
@@ -431,14 +429,14 @@ class GoTrueAdminApi {
         var _a, _b, _c, _d, _e, _f, _g;
         try {
             const pagination = { nextPage: null, lastPage: 0, total: 0 };
-            const response = await (0, fetch_1._request)(this.fetch, 'GET', `${this.url}/admin/users`, {
+            const response = await _request(this.fetch, 'GET', `${this.url}/admin/users`, {
                 headers: this.headers,
                 noResolveJson: true,
                 query: {
                     page: (_b = (_a = params === null || params === void 0 ? void 0 : params.page) === null || _a === void 0 ? void 0 : _a.toString()) !== null && _b !== void 0 ? _b : '',
                     per_page: (_d = (_c = params === null || params === void 0 ? void 0 : params.perPage) === null || _c === void 0 ? void 0 : _c.toString()) !== null && _d !== void 0 ? _d : '',
                 },
-                xform: fetch_1._noResolveJsonResponse,
+                xform: _noResolveJsonResponse,
             });
             if (response.error)
                 throw response.error;
@@ -456,7 +454,7 @@ class GoTrueAdminApi {
             return { data: Object.assign(Object.assign({}, users), pagination), error: null };
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: { users: [] }, error };
             }
             throw error;
@@ -525,15 +523,15 @@ class GoTrueAdminApi {
      * ```
      */
     async getUserById(uid) {
-        (0, helpers_1.validateUUID)(uid);
+        validateUUID(uid);
         try {
-            return await (0, fetch_1._request)(this.fetch, 'GET', `${this.url}/admin/users/${uid}`, {
+            return await _request(this.fetch, 'GET', `${this.url}/admin/users/${uid}`, {
                 headers: this.headers,
-                xform: fetch_1._userResponse,
+                xform: _userResponse,
             });
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: { user: null }, error };
             }
             throw error;
@@ -684,16 +682,16 @@ class GoTrueAdminApi {
      * ```
      */
     async updateUserById(uid, attributes) {
-        (0, helpers_1.validateUUID)(uid);
+        validateUUID(uid);
         try {
-            return await (0, fetch_1._request)(this.fetch, 'PUT', `${this.url}/admin/users/${uid}`, {
+            return await _request(this.fetch, 'PUT', `${this.url}/admin/users/${uid}`, {
                 body: attributes,
                 headers: this.headers,
-                xform: fetch_1._userResponse,
+                xform: _userResponse,
             });
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: { user: null }, error };
             }
             throw error;
@@ -732,27 +730,27 @@ class GoTrueAdminApi {
      * ```
      */
     async deleteUser(id, shouldSoftDelete = false) {
-        (0, helpers_1.validateUUID)(id);
+        validateUUID(id);
         try {
-            return await (0, fetch_1._request)(this.fetch, 'DELETE', `${this.url}/admin/users/${id}`, {
+            return await _request(this.fetch, 'DELETE', `${this.url}/admin/users/${id}`, {
                 headers: this.headers,
                 body: {
                     should_soft_delete: shouldSoftDelete,
                 },
-                xform: fetch_1._userResponse,
+                xform: _userResponse,
             });
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: { user: null }, error };
             }
             throw error;
         }
     }
     async _listFactors(params) {
-        (0, helpers_1.validateUUID)(params.userId);
+        validateUUID(params.userId);
         try {
-            const { data, error } = await (0, fetch_1._request)(this.fetch, 'GET', `${this.url}/admin/users/${params.userId}/factors`, {
+            const { data, error } = await _request(this.fetch, 'GET', `${this.url}/admin/users/${params.userId}/factors`, {
                 headers: this.headers,
                 xform: (factors) => {
                     return { data: { factors }, error: null };
@@ -761,23 +759,23 @@ class GoTrueAdminApi {
             return { data, error };
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: null, error };
             }
             throw error;
         }
     }
     async _deleteFactor(params) {
-        (0, helpers_1.validateUUID)(params.userId);
-        (0, helpers_1.validateUUID)(params.id);
+        validateUUID(params.userId);
+        validateUUID(params.id);
         try {
-            const data = await (0, fetch_1._request)(this.fetch, 'DELETE', `${this.url}/admin/users/${params.userId}/factors/${params.id}`, {
+            const data = await _request(this.fetch, 'DELETE', `${this.url}/admin/users/${params.userId}/factors/${params.id}`, {
                 headers: this.headers,
             });
             return { data, error: null };
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: null, error };
             }
             throw error;
@@ -793,14 +791,14 @@ class GoTrueAdminApi {
         var _a, _b, _c, _d, _e, _f, _g;
         try {
             const pagination = { nextPage: null, lastPage: 0, total: 0 };
-            const response = await (0, fetch_1._request)(this.fetch, 'GET', `${this.url}/admin/oauth/clients`, {
+            const response = await _request(this.fetch, 'GET', `${this.url}/admin/oauth/clients`, {
                 headers: this.headers,
                 noResolveJson: true,
                 query: {
                     page: (_b = (_a = params === null || params === void 0 ? void 0 : params.page) === null || _a === void 0 ? void 0 : _a.toString()) !== null && _b !== void 0 ? _b : '',
                     per_page: (_d = (_c = params === null || params === void 0 ? void 0 : params.perPage) === null || _c === void 0 ? void 0 : _c.toString()) !== null && _d !== void 0 ? _d : '',
                 },
-                xform: fetch_1._noResolveJsonResponse,
+                xform: _noResolveJsonResponse,
             });
             if (response.error)
                 throw response.error;
@@ -818,7 +816,7 @@ class GoTrueAdminApi {
             return { data: Object.assign(Object.assign({}, clients), pagination), error: null };
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: { clients: [] }, error };
             }
             throw error;
@@ -832,7 +830,7 @@ class GoTrueAdminApi {
      */
     async _createOAuthClient(params) {
         try {
-            return await (0, fetch_1._request)(this.fetch, 'POST', `${this.url}/admin/oauth/clients`, {
+            return await _request(this.fetch, 'POST', `${this.url}/admin/oauth/clients`, {
                 body: params,
                 headers: this.headers,
                 xform: (client) => {
@@ -841,7 +839,7 @@ class GoTrueAdminApi {
             });
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: null, error };
             }
             throw error;
@@ -855,7 +853,7 @@ class GoTrueAdminApi {
      */
     async _getOAuthClient(clientId) {
         try {
-            return await (0, fetch_1._request)(this.fetch, 'GET', `${this.url}/admin/oauth/clients/${clientId}`, {
+            return await _request(this.fetch, 'GET', `${this.url}/admin/oauth/clients/${clientId}`, {
                 headers: this.headers,
                 xform: (client) => {
                     return { data: client, error: null };
@@ -863,7 +861,7 @@ class GoTrueAdminApi {
             });
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: null, error };
             }
             throw error;
@@ -877,7 +875,7 @@ class GoTrueAdminApi {
      */
     async _updateOAuthClient(clientId, params) {
         try {
-            return await (0, fetch_1._request)(this.fetch, 'PUT', `${this.url}/admin/oauth/clients/${clientId}`, {
+            return await _request(this.fetch, 'PUT', `${this.url}/admin/oauth/clients/${clientId}`, {
                 body: params,
                 headers: this.headers,
                 xform: (client) => {
@@ -886,7 +884,7 @@ class GoTrueAdminApi {
             });
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: null, error };
             }
             throw error;
@@ -900,14 +898,14 @@ class GoTrueAdminApi {
      */
     async _deleteOAuthClient(clientId) {
         try {
-            await (0, fetch_1._request)(this.fetch, 'DELETE', `${this.url}/admin/oauth/clients/${clientId}`, {
+            await _request(this.fetch, 'DELETE', `${this.url}/admin/oauth/clients/${clientId}`, {
                 headers: this.headers,
                 noResolveJson: true,
             });
             return { data: null, error: null };
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: null, error };
             }
             throw error;
@@ -921,7 +919,7 @@ class GoTrueAdminApi {
      */
     async _regenerateOAuthClientSecret(clientId) {
         try {
-            return await (0, fetch_1._request)(this.fetch, 'POST', `${this.url}/admin/oauth/clients/${clientId}/regenerate_secret`, {
+            return await _request(this.fetch, 'POST', `${this.url}/admin/oauth/clients/${clientId}/regenerate_secret`, {
                 headers: this.headers,
                 xform: (client) => {
                     return { data: client, error: null };
@@ -929,7 +927,7 @@ class GoTrueAdminApi {
             });
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: null, error };
             }
             throw error;
@@ -946,7 +944,7 @@ class GoTrueAdminApi {
             if (params === null || params === void 0 ? void 0 : params.type) {
                 query.type = params.type;
             }
-            return await (0, fetch_1._request)(this.fetch, 'GET', `${this.url}/admin/custom-providers`, {
+            return await _request(this.fetch, 'GET', `${this.url}/admin/custom-providers`, {
                 headers: this.headers,
                 query,
                 xform: (data) => {
@@ -956,7 +954,7 @@ class GoTrueAdminApi {
             });
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: { providers: [] }, error };
             }
             throw error;
@@ -975,7 +973,7 @@ class GoTrueAdminApi {
      */
     async _createCustomProvider(params) {
         try {
-            return await (0, fetch_1._request)(this.fetch, 'POST', `${this.url}/admin/custom-providers`, {
+            return await _request(this.fetch, 'POST', `${this.url}/admin/custom-providers`, {
                 body: params,
                 headers: this.headers,
                 xform: (provider) => {
@@ -984,7 +982,7 @@ class GoTrueAdminApi {
             });
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: null, error };
             }
             throw error;
@@ -997,7 +995,7 @@ class GoTrueAdminApi {
      */
     async _getCustomProvider(identifier) {
         try {
-            return await (0, fetch_1._request)(this.fetch, 'GET', `${this.url}/admin/custom-providers/${identifier}`, {
+            return await _request(this.fetch, 'GET', `${this.url}/admin/custom-providers/${identifier}`, {
                 headers: this.headers,
                 xform: (provider) => {
                     return { data: provider, error: null };
@@ -1005,7 +1003,7 @@ class GoTrueAdminApi {
             });
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: null, error };
             }
             throw error;
@@ -1023,7 +1021,7 @@ class GoTrueAdminApi {
      */
     async _updateCustomProvider(identifier, params) {
         try {
-            return await (0, fetch_1._request)(this.fetch, 'PUT', `${this.url}/admin/custom-providers/${identifier}`, {
+            return await _request(this.fetch, 'PUT', `${this.url}/admin/custom-providers/${identifier}`, {
                 body: params,
                 headers: this.headers,
                 xform: (provider) => {
@@ -1032,7 +1030,7 @@ class GoTrueAdminApi {
             });
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: null, error };
             }
             throw error;
@@ -1045,14 +1043,14 @@ class GoTrueAdminApi {
      */
     async _deleteCustomProvider(identifier) {
         try {
-            await (0, fetch_1._request)(this.fetch, 'DELETE', `${this.url}/admin/custom-providers/${identifier}`, {
+            await _request(this.fetch, 'DELETE', `${this.url}/admin/custom-providers/${identifier}`, {
                 headers: this.headers,
                 noResolveJson: true,
             });
             return { data: null, error: null };
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: null, error };
             }
             throw error;
@@ -1064,12 +1062,12 @@ class GoTrueAdminApi {
      * This function should only be called on a server. Never expose your secret key in the browser.
      */
     async _adminListPasskeys(params) {
-        (0, helpers_1.validateUUID)(params.userId);
+        validateUUID(params.userId);
         try {
-            return await (0, fetch_1._request)(this.fetch, 'GET', `${this.url}/admin/users/${params.userId}/passkeys`, { headers: this.headers, xform: (data) => ({ data, error: null }) });
+            return await _request(this.fetch, 'GET', `${this.url}/admin/users/${params.userId}/passkeys`, { headers: this.headers, xform: (data) => ({ data, error: null }) });
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: null, error };
             }
             throw error;
@@ -1081,19 +1079,18 @@ class GoTrueAdminApi {
      * This function should only be called on a server. Never expose your secret key in the browser.
      */
     async _adminDeletePasskey(params) {
-        (0, helpers_1.validateUUID)(params.userId);
-        (0, helpers_1.validateUUID)(params.passkeyId);
+        validateUUID(params.userId);
+        validateUUID(params.passkeyId);
         try {
-            await (0, fetch_1._request)(this.fetch, 'DELETE', `${this.url}/admin/users/${params.userId}/passkeys/${params.passkeyId}`, { headers: this.headers, noResolveJson: true });
+            await _request(this.fetch, 'DELETE', `${this.url}/admin/users/${params.userId}/passkeys/${params.passkeyId}`, { headers: this.headers, noResolveJson: true });
             return { data: null, error: null };
         }
         catch (error) {
-            if ((0, errors_1.isAuthError)(error)) {
+            if (isAuthError(error)) {
                 return { data: null, error };
             }
             throw error;
         }
     }
 }
-exports.default = GoTrueAdminApi;
 //# sourceMappingURL=GoTrueAdminApi.js.map
